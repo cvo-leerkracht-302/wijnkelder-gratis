@@ -189,10 +189,74 @@
       margin-left: 10px;
     }
 
+    /* Zoeken en filteren */
+    #zoekbalk {
+      width: 100%;
+      margin-top: 32px;
+      text-align: left;
+    }
+
+    #zoekvak {
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: #2B2B2B;
+      background-color: #ffffff;
+      border: 1px solid #cdbfae;
+      border-radius: 8px;
+    }
+
+    #zoekvak:focus {
+      outline: 2px solid #C9A227;
+      border-color: #C9A227;
+    }
+
+    .filter-rij {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filters button {
+      background-color: transparent;
+      color: #722F37;
+      border: 2px solid #722F37;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 1rem;
+      min-width: 0;
+      min-height: 44px;
+    }
+
+    .filters button:hover {
+      background-color: #f0e8e0;
+    }
+
+    .filters button.actief,
+    .filters button.actief:hover {
+      background-color: #722F37;
+      color: #FAF7F2;
+    }
+
+    #teller {
+      margin: 0;
+      color: #5c5c5c;
+      font-size: 1rem;
+    }
+
     /* Kaartjes */
     #lijst {
       width: 100%;
-      margin-top: 32px;
+      margin-top: 16px;
       display: grid;
       grid-template-columns: 1fr;
       gap: 16px;
@@ -228,6 +292,31 @@
 
     .kaartje .sterren .leeg {
       color: #d9cfc0;
+    }
+
+    .kaartje-knoppen {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .kaartje-knoppen button {
+      flex: 1;
+      min-width: 120px;
+      min-height: 46px;
+      padding: 10px 16px;
+      font-size: 1rem;
+    }
+
+    .kaartje-knoppen button.knop-gevaar {
+      background-color: transparent;
+      color: #b00020;
+      border: 2px solid #b00020;
+    }
+
+    .kaartje-knoppen button.knop-gevaar:hover {
+      background-color: #fbe9ec;
     }
 
     .leeg-bericht {
@@ -297,10 +386,24 @@
       <textarea id="notitie"></textarea>
 
       <div class="knoppen">
-        <button type="submit">Bewaren</button>
+        <button type="submit" id="knop-bewaren">Bewaren</button>
         <button type="button" class="knop-licht" id="knop-annuleren">Annuleren</button>
       </div>
     </form>
+
+    <div id="zoekbalk">
+      <input type="text" id="zoekvak" placeholder="Zoek op naam" autocomplete="off" aria-label="Zoek op naam">
+      <div class="filter-rij">
+        <div class="filters" id="filters">
+          <button type="button" class="actief" data-kleur="alle">Alle</button>
+          <button type="button" data-kleur="rood">Rood</button>
+          <button type="button" data-kleur="wit">Wit</button>
+          <button type="button" data-kleur="rosé">Rosé</button>
+          <button type="button" data-kleur="mousserend">Mousserend</button>
+        </div>
+        <p id="teller" aria-live="polite"></p>
+      </div>
+    </div>
 
     <div id="lijst"></div>
     <p class="leeg-bericht" id="leeg-bericht">Je hebt nog geen wijnen. Voeg je eerste wijn toe!</p>
@@ -312,13 +415,20 @@
     const knopToevoegen = document.getElementById("knop-toevoegen");
     const formulier = document.getElementById("formulier");
     const knopAnnuleren = document.getElementById("knop-annuleren");
+    const knopBewaren = document.getElementById("knop-bewaren");
     const lijst = document.getElementById("lijst");
     const leegBericht = document.getElementById("leeg-bericht");
     const foutNaam = document.getElementById("fout-naam");
     const sterrenKiezer = document.getElementById("sterren-kiezer");
+    const zoekvak = document.getElementById("zoekvak");
+    const filters = document.getElementById("filters");
+    const teller = document.getElementById("teller");
 
     let wijnen = laden();
     let gekozenScore = 0;
+    let bewerkId = null;       // id van de wijn die je aan het wijzigen bent (of null)
+    let gekozenKleur = "alle"; // het gekozen kleurfilter
+    let zoekTekst = "";        // wat er in het zoekvak staat
 
     // Wijnen uit de browser halen
     function laden() {
@@ -387,13 +497,33 @@
       return html;
     }
 
-    // Alle kaartjes tonen, de nieuwste bovenaan
+    // Alle kaartjes tonen die passen bij de zoekopdracht en het kleurfilter, de nieuwste bovenaan
     function toonLijst() {
       lijst.innerHTML = "";
-      leegBericht.style.display = wijnen.length === 0 ? "block" : "none";
 
       const nieuwsteEerst = wijnen.slice().reverse();
-      nieuwsteEerst.forEach(function (wijn) {
+      const zichtbaar = nieuwsteEerst.filter(function (wijn) {
+        const kleurOk = gekozenKleur === "alle" || wijn.kleur === gekozenKleur;
+        const naamOk = String(wijn.naam).toLowerCase().indexOf(zoekTekst) !== -1;
+        return kleurOk && naamOk;
+      });
+
+      // Teller
+      teller.textContent = zichtbaar.length + " van " + wijnen.length +
+        (wijnen.length === 1 ? " wijn zichtbaar" : " wijnen zichtbaar");
+
+      // Bericht als er niets te tonen is
+      if (wijnen.length === 0) {
+        leegBericht.textContent = "Je hebt nog geen wijnen. Voeg je eerste wijn toe!";
+        leegBericht.style.display = "block";
+      } else if (zichtbaar.length === 0) {
+        leegBericht.textContent = "Geen wijnen gevonden. Probeer een andere zoekterm of kleur.";
+        leegBericht.style.display = "block";
+      } else {
+        leegBericht.style.display = "none";
+      }
+
+      zichtbaar.forEach(function (wijn) {
         const delen = [];
         if (wijn.jaar) delen.push(veilig(String(wijn.jaar)));
         if (wijn.kleur) delen.push(veilig(wijn.kleur));
@@ -404,6 +534,29 @@
           "<h2>" + veilig(wijn.naam) + "</h2>" +
           '<p class="info">' + (delen.length ? delen.join(" · ") : "Geen jaar of kleur ingevuld") + "</p>" +
           '<p class="sterren" aria-label="' + (wijn.score || 0) + ' op 5">' + sterrenTekst(wijn.score || 0) + "</p>";
+
+        const knoppenRij = document.createElement("div");
+        knoppenRij.className = "kaartje-knoppen";
+
+        const knopWijzigen = document.createElement("button");
+        knopWijzigen.type = "button";
+        knopWijzigen.className = "knop-licht";
+        knopWijzigen.textContent = "Wijzigen";
+        knopWijzigen.addEventListener("click", function () {
+          startWijzigen(wijn.id);
+        });
+
+        const knopVerwijderen = document.createElement("button");
+        knopVerwijderen.type = "button";
+        knopVerwijderen.className = "knop-gevaar";
+        knopVerwijderen.textContent = "Verwijderen";
+        knopVerwijderen.addEventListener("click", function () {
+          verwijderWijn(wijn.id);
+        });
+
+        knoppenRij.appendChild(knopWijzigen);
+        knoppenRij.appendChild(knopVerwijderen);
+        kaartje.appendChild(knoppenRij);
         lijst.appendChild(kaartje);
       });
     }
@@ -417,8 +570,48 @@
       formulier.classList.remove("open");
       formulier.reset();
       gekozenScore = 0;
+      bewerkId = null;
+      knopBewaren.textContent = "Bewaren";
       tekenSterrenKiezer();
       foutNaam.textContent = "";
+    }
+
+    // Het formulier openen met de gegevens van een bestaande wijn
+    function startWijzigen(id) {
+      const wijn = wijnen.find(function (w) { return w.id === id; });
+      if (!wijn) return;
+
+      bewerkId = id;
+      document.getElementById("naam").value = wijn.naam || "";
+      document.getElementById("jaar").value = wijn.jaar || "";
+      document.getElementById("kleur").value = wijn.kleur || "";
+      document.getElementById("druif").value = wijn.druif || "";
+      document.getElementById("streek").value = wijn.streek || "";
+      document.getElementById("notitie").value = wijn.notitie || "";
+      gekozenScore = Number(wijn.score) || 0;
+      tekenSterrenKiezer();
+      foutNaam.textContent = "";
+      knopBewaren.textContent = "Wijzigingen bewaren";
+
+      openFormulier();
+      formulier.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // Een wijn verwijderen, maar eerst vragen
+    function verwijderWijn(id) {
+      if (!confirm("Ben je zeker dat je deze wijn wilt verwijderen?")) return;
+
+      const oudeLijst = wijnen;
+      wijnen = wijnen.filter(function (w) { return w.id !== id; });
+      if (!bewaren()) {
+        wijnen = oudeLijst;
+        return;
+      }
+
+      if (bewerkId === id) {
+        sluitFormulier();
+      }
+      toonLijst();
     }
 
     knopToevoegen.addEventListener("click", function () {
@@ -442,8 +635,7 @@
       }
       foutNaam.textContent = "";
 
-      const wijn = {
-        id: Date.now(),
+      const velden = {
         naam: naam,
         jaar: document.getElementById("jaar").value.trim(),
         kleur: document.getElementById("kleur").value,
@@ -453,14 +645,46 @@
         notitie: document.getElementById("notitie").value.trim()
       };
 
-      wijnen.push(wijn);
-      if (!bewaren()) {
-        wijnen.pop();
-        return;
+      if (bewerkId !== null) {
+        // Een bestaande wijn aanpassen
+        const plek = wijnen.findIndex(function (w) { return w.id === bewerkId; });
+        if (plek !== -1) {
+          const oud = wijnen[plek];
+          wijnen[plek] = Object.assign({}, oud, velden);
+          if (!bewaren()) {
+            wijnen[plek] = oud;
+            return;
+          }
+        }
+      } else {
+        // Een nieuwe wijn toevoegen
+        const wijn = Object.assign({ id: Date.now() }, velden);
+        wijnen.push(wijn);
+        if (!bewaren()) {
+          wijnen.pop();
+          return;
+        }
       }
 
       toonLijst();
       sluitFormulier();
+    });
+
+    // Zoeken op naam
+    zoekvak.addEventListener("input", function () {
+      zoekTekst = zoekvak.value.trim().toLowerCase();
+      toonLijst();
+    });
+
+    // Filteren op kleur
+    filters.addEventListener("click", function (gebeurtenis) {
+      const knop = gebeurtenis.target.closest("button[data-kleur]");
+      if (!knop) return;
+      gekozenKleur = knop.getAttribute("data-kleur");
+      filters.querySelectorAll("button").forEach(function (b) {
+        b.classList.toggle("actief", b === knop);
+      });
+      toonLijst();
     });
 
     tekenSterrenKiezer();
