@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mijn wijnkelder</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Georgia, "Times New Roman", serif;
+      background-color: #FAF7F2;
+      color: #2B2B2B;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+    }
+
+    header {
+      text-align: center;
+      max-width: 600px;
+      width: 100%;
+    }
+
+    h1 {
+      color: #722F37;
+      font-size: 2rem;
+      margin: 16px 0 8px 0;
+    }
+
+    .uitleg {
+      font-size: 1.05rem;
+      color: #2B2B2B;
+      margin: 0;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      text-align: center;
+    }
+
+    button {
+      background-color: #722F37;
+      color: #FAF7F2;
+      border: 2px solid #C9A227;
+      border-radius: 10px;
+      padding: 16px 32px;
+      font-size: 1.15rem;
+      font-family: inherit;
+      cursor: pointer;
+      min-height: 52px;
+      min-width: 220px;
+    }
+
+    button:hover {
+      background-color: #5a252c;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    #melding {
+      margin-top: 20px;
+      color: #722F37;
+      font-size: 1.1rem;
+      font-style: italic;
+      min-height: 1.5em;
+    }
+
+    /* Op een computer iets ruimer en grotere titel */
+    @media (min-width: 768px) {
+      h1 {
+        font-size: 2.6rem;
+      }
+
+      .uitleg {
+        font-size: 1.2rem;
+      }
+
+      button {
+        font-size: 1.3rem;
+        padding: 18px 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Mijn wijnkelder</h1>
+    <p class="uitleg">Hier hou ik bij welke wijnen ik lekker vond.</p>
+  </header>
+
+  <main>
+    <button id="knop-toevoegen">Wijn toevoegen</button>
+    <p id="melding"></p>
+  </main>
+
+  <script>
+    const knop = document.getElementById("knop-toevoegen");
+    const melding = document.getElementById("melding");
+
+    knop.addEventListener("click", function () {
+      melding.textContent = "Komt in les 2";
+    });
+  </script>
+
+</body>
+</html>
