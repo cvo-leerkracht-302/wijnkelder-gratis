@@ -271,6 +271,23 @@
       text-align: left;
     }
 
+    /* De linkerrand krijgt de kleur van de wijn */
+    .kaartje[data-kleur="rood"] {
+      border-left-color: #722F37;
+    }
+
+    .kaartje[data-kleur="wit"] {
+      border-left-color: #F5E6A0;
+    }
+
+    .kaartje[data-kleur="rosé"] {
+      border-left-color: #E8A6B8;
+    }
+
+    .kaartje[data-kleur="mousserend"] {
+      border-left-color: #C9A227;
+    }
+
     .kaartje h2 {
       margin: 0 0 6px 0;
       font-size: 1.25rem;
@@ -530,6 +547,8 @@
 
         const kaartje = document.createElement("div");
         kaartje.className = "kaartje";
+        // Zet de kleur van de wijn op het kaartje, zodat de rand de juiste kleur krijgt
+        kaartje.setAttribute("data-kleur", wijn.kleur || "");
         kaartje.innerHTML =
           "<h2>" + veilig(wijn.naam) + "</h2>" +
           '<p class="info">' + (delen.length ? delen.join(" · ") : "Geen jaar of kleur ingevuld") + "</p>" +
