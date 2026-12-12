@@ -44,8 +44,9 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       width: 100%;
+      max-width: 900px;
+      margin-top: 24px;
       text-align: center;
     }
 
@@ -70,12 +71,169 @@
       transform: scale(0.98);
     }
 
-    #melding {
-      margin-top: 20px;
+    button.knop-licht {
+      background-color: transparent;
       color: #722F37;
-      font-size: 1.1rem;
+      border: 2px solid #722F37;
+    }
+
+    button.knop-licht:hover {
+      background-color: #f0e8e0;
+    }
+
+    /* Formulier */
+    #formulier {
+      display: none;
+      width: 100%;
+      max-width: 600px;
+      margin-top: 20px;
+      padding: 20px;
+      background-color: #ffffff;
+      border: 1px solid #e3d9cc;
+      border-radius: 12px;
+      text-align: left;
+    }
+
+    #formulier.open {
+      display: block;
+    }
+
+    #formulier label {
+      display: block;
+      font-weight: bold;
+      color: #722F37;
+      margin: 14px 0 6px 0;
+    }
+
+    #formulier label:first-child {
+      margin-top: 0;
+    }
+
+    #formulier input[type="text"],
+    #formulier input[type="number"],
+    #formulier select,
+    #formulier textarea {
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: #2B2B2B;
+      background-color: #FAF7F2;
+      border: 1px solid #cdbfae;
+      border-radius: 8px;
+    }
+
+    #formulier textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    #formulier input:focus,
+    #formulier select:focus,
+    #formulier textarea:focus {
+      outline: 2px solid #C9A227;
+      border-color: #C9A227;
+    }
+
+    .fout {
+      color: #b00020;
+      font-size: 0.95rem;
+      margin: 6px 0 0 0;
+      min-height: 1.2em;
+    }
+
+    .knoppen {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .knoppen button {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    /* Sterren kiezen */
+    .sterren-kiezer {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sterren-kiezer button {
+      background: none;
+      border: none;
+      padding: 0 2px;
+      min-width: 0;
+      min-height: 0;
+      font-size: 2.2rem;
+      line-height: 1;
+      color: #cdbfae;
+      cursor: pointer;
+    }
+
+    .sterren-kiezer button.aan {
+      color: #C9A227;
+    }
+
+    .sterren-kiezer button:hover {
+      background: none;
+    }
+
+    .sterren-kiezer .wis {
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: #722F37;
+      text-decoration: underline;
+      margin-left: 10px;
+    }
+
+    /* Kaartjes */
+    #lijst {
+      width: 100%;
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .kaartje {
+      background-color: #ffffff;
+      border: 1px solid #e3d9cc;
+      border-left: 6px solid #722F37;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: left;
+    }
+
+    .kaartje h2 {
+      margin: 0 0 6px 0;
+      font-size: 1.25rem;
+      color: #722F37;
+    }
+
+    .kaartje .info {
+      margin: 0 0 8px 0;
+      color: #5c5c5c;
+      font-size: 1rem;
+    }
+
+    .kaartje .sterren {
+      font-size: 1.4rem;
+      color: #C9A227;
+      letter-spacing: 2px;
+      margin: 0;
+    }
+
+    .kaartje .sterren .leeg {
+      color: #d9cfc0;
+    }
+
+    .leeg-bericht {
+      color: #5c5c5c;
       font-style: italic;
-      min-height: 1.5em;
+      margin-top: 32px;
     }
 
     /* Op een computer iets ruimer en grotere titel */
@@ -92,6 +250,10 @@
         font-size: 1.3rem;
         padding: 18px 40px;
       }
+
+      #lijst {
+        grid-template-columns: 1fr 1fr;
+      }
     }
   </style>
 </head>
@@ -104,16 +266,205 @@
 
   <main>
     <button id="knop-toevoegen">Wijn toevoegen</button>
-    <p id="melding"></p>
+
+    <form id="formulier" novalidate>
+      <label for="naam">Naam (verplicht)</label>
+      <input type="text" id="naam" autocomplete="off">
+      <p class="fout" id="fout-naam"></p>
+
+      <label for="jaar">Jaar</label>
+      <input type="number" id="jaar" min="1900" max="2100" inputmode="numeric">
+
+      <label for="kleur">Kleur</label>
+      <select id="kleur">
+        <option value="">Kies een kleur</option>
+        <option value="rood">Rood</option>
+        <option value="wit">Wit</option>
+        <option value="rosé">Rosé</option>
+        <option value="mousserend">Mousserend</option>
+      </select>
+
+      <label for="druif">Druif</label>
+      <input type="text" id="druif" autocomplete="off">
+
+      <label for="streek">Streek</label>
+      <input type="text" id="streek" autocomplete="off">
+
+      <label>Score</label>
+      <div class="sterren-kiezer" id="sterren-kiezer"></div>
+
+      <label for="notitie">Notitie</label>
+      <textarea id="notitie"></textarea>
+
+      <div class="knoppen">
+        <button type="submit">Bewaren</button>
+        <button type="button" class="knop-licht" id="knop-annuleren">Annuleren</button>
+      </div>
+    </form>
+
+    <div id="lijst"></div>
+    <p class="leeg-bericht" id="leeg-bericht">Je hebt nog geen wijnen. Voeg je eerste wijn toe!</p>
   </main>
 
   <script>
-    const knop = document.getElementById("knop-toevoegen");
-    const melding = document.getElementById("melding");
+    const SLEUTEL = "mijnWijnkelder.wijnen";
 
-    knop.addEventListener("click", function () {
-      melding.textContent = "Komt in les 2";
+    const knopToevoegen = document.getElementById("knop-toevoegen");
+    const formulier = document.getElementById("formulier");
+    const knopAnnuleren = document.getElementById("knop-annuleren");
+    const lijst = document.getElementById("lijst");
+    const leegBericht = document.getElementById("leeg-bericht");
+    const foutNaam = document.getElementById("fout-naam");
+    const sterrenKiezer = document.getElementById("sterren-kiezer");
+
+    let wijnen = laden();
+    let gekozenScore = 0;
+
+    // Wijnen uit de browser halen
+    function laden() {
+      try {
+        const tekst = localStorage.getItem(SLEUTEL);
+        if (!tekst) return [];
+        const data = JSON.parse(tekst);
+        return Array.isArray(data) ? data : [];
+      } catch (fout) {
+        return [];
+      }
+    }
+
+    // Wijnen in de browser bewaren
+    function bewaren() {
+      try {
+        localStorage.setItem(SLEUTEL, JSON.stringify(wijnen));
+        return true;
+      } catch (fout) {
+        alert("Bewaren is niet gelukt. Staat je browser op privé surfen, of is de opslag vol?");
+        return false;
+      }
+    }
+
+    // Tekst veilig tonen (voorkomt dat getypte tekens de pagina breken)
+    function veilig(tekst) {
+      const hulp = document.createElement("div");
+      hulp.textContent = tekst;
+      return hulp.innerHTML;
+    }
+
+    // De vijf sterren in het formulier
+    function tekenSterrenKiezer() {
+      sterrenKiezer.innerHTML = "";
+      for (let i = 1; i <= 5; i++) {
+        const ster = document.createElement("button");
+        ster.type = "button";
+        ster.textContent = "★";
+        ster.className = i <= gekozenScore ? "aan" : "";
+        ster.setAttribute("aria-label", i + (i === 1 ? " ster" : " sterren"));
+        ster.addEventListener("click", function () {
+          gekozenScore = i;
+          tekenSterrenKiezer();
+        });
+        sterrenKiezer.appendChild(ster);
+      }
+      if (gekozenScore > 0) {
+        const wis = document.createElement("button");
+        wis.type = "button";
+        wis.className = "wis";
+        wis.textContent = "wis score";
+        wis.addEventListener("click", function () {
+          gekozenScore = 0;
+          tekenSterrenKiezer();
+        });
+        sterrenKiezer.appendChild(wis);
+      }
+    }
+
+    // Sterren op een kaartje
+    function sterrenTekst(score) {
+      let html = "";
+      for (let i = 1; i <= 5; i++) {
+        html += i <= score ? "★" : '<span class="leeg">★</span>';
+      }
+      return html;
+    }
+
+    // Alle kaartjes tonen, de nieuwste bovenaan
+    function toonLijst() {
+      lijst.innerHTML = "";
+      leegBericht.style.display = wijnen.length === 0 ? "block" : "none";
+
+      const nieuwsteEerst = wijnen.slice().reverse();
+      nieuwsteEerst.forEach(function (wijn) {
+        const delen = [];
+        if (wijn.jaar) delen.push(veilig(String(wijn.jaar)));
+        if (wijn.kleur) delen.push(veilig(wijn.kleur));
+
+        const kaartje = document.createElement("div");
+        kaartje.className = "kaartje";
+        kaartje.innerHTML =
+          "<h2>" + veilig(wijn.naam) + "</h2>" +
+          '<p class="info">' + (delen.length ? delen.join(" · ") : "Geen jaar of kleur ingevuld") + "</p>" +
+          '<p class="sterren" aria-label="' + (wijn.score || 0) + ' op 5">' + sterrenTekst(wijn.score || 0) + "</p>";
+        lijst.appendChild(kaartje);
+      });
+    }
+
+    function openFormulier() {
+      formulier.classList.add("open");
+      document.getElementById("naam").focus();
+    }
+
+    function sluitFormulier() {
+      formulier.classList.remove("open");
+      formulier.reset();
+      gekozenScore = 0;
+      tekenSterrenKiezer();
+      foutNaam.textContent = "";
+    }
+
+    knopToevoegen.addEventListener("click", function () {
+      if (formulier.classList.contains("open")) {
+        sluitFormulier();
+      } else {
+        openFormulier();
+      }
     });
+
+    knopAnnuleren.addEventListener("click", sluitFormulier);
+
+    formulier.addEventListener("submit", function (gebeurtenis) {
+      gebeurtenis.preventDefault();
+
+      const naam = document.getElementById("naam").value.trim();
+      if (naam === "") {
+        foutNaam.textContent = "Geef de wijn een naam.";
+        document.getElementById("naam").focus();
+        return;
+      }
+      foutNaam.textContent = "";
+
+      const wijn = {
+        id: Date.now(),
+        naam: naam,
+        jaar: document.getElementById("jaar").value.trim(),
+        kleur: document.getElementById("kleur").value,
+        druif: document.getElementById("druif").value.trim(),
+        streek: document.getElementById("streek").value.trim(),
+        score: gekozenScore,
+        notitie: document.getElementById("notitie").value.trim()
+      };
+
+      wijnen.push(wijn);
+      if (!bewaren()) {
+        wijnen.pop();
+        return;
+      }
+
+      toonLijst();
+      sluitFormulier();
+    });
+
+    tekenSterrenKiezer();
+    toonLijst();
   </script>
 
 </body>
