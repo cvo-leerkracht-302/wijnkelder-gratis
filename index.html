@@ -21,6 +21,10 @@
       padding: 24px 16px;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     header {
       text-align: center;
       max-width: 600px;
@@ -84,6 +88,71 @@
 
     button.knop-licht:hover {
       background-color: #f0e8e0;
+    }
+
+    /* Balk met e-mailadres en uitloggen */
+    #accountbalk {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    #gebruiker-email {
+      overflow-wrap: anywhere;
+      color: #5c5c5c;
+    }
+
+    #accountbalk button {
+      min-width: 0;
+      min-height: 44px;
+      padding: 8px 16px;
+      font-size: 1rem;
+    }
+
+    /* Inlogscherm */
+    #inlogscherm {
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      background-color: #ffffff;
+      border: 1px solid #e3d9cc;
+      border-radius: 12px;
+      text-align: left;
+    }
+
+    #inlogscherm label {
+      display: block;
+      font-weight: bold;
+      color: #722F37;
+      margin: 0 0 6px 0;
+    }
+
+    #inlogscherm input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: #2B2B2B;
+      background-color: #FAF7F2;
+      border: 1px solid #cdbfae;
+      border-radius: 8px;
+    }
+
+    #inlogscherm input:focus {
+      outline: 2px solid #C9A227;
+      border-color: #C9A227;
+    }
+
+    #appdeel {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
     /* Foutmelding */
@@ -384,6 +453,11 @@
 </head>
 <body>
 
+  <div id="accountbalk" hidden>
+    <span id="gebruiker-email"></span>
+    <button type="button" class="knop-licht" id="knop-uitloggen">Uitloggen</button>
+  </div>
+
   <header>
     <h1>Mijn wijnkelder</h1>
     <p class="uitleg">Hier hou ik bij welke wijnen ik lekker vond.</p>
@@ -392,59 +466,74 @@
   <main>
     <p id="melding" role="alert"></p>
 
-    <button id="knop-toevoegen" disabled>Wijn toevoegen</button>
+    <form id="inlogscherm" novalidate hidden>
+      <label for="email">E-mailadres</label>
+      <input type="email" id="email" autocomplete="username">
 
-    <form id="formulier" novalidate>
-      <label for="naam">Naam (verplicht)</label>
-      <input type="text" id="naam" autocomplete="off">
-      <p class="fout" id="fout-naam"></p>
-
-      <label for="jaar">Jaar</label>
-      <input type="number" id="jaar" min="1900" max="2100" inputmode="numeric">
-
-      <label for="kleur">Kleur</label>
-      <select id="kleur">
-        <option value="">Kies een kleur</option>
-        <option value="rood">Rood</option>
-        <option value="wit">Wit</option>
-        <option value="rosé">Rosé</option>
-        <option value="mousserend">Mousserend</option>
-      </select>
-
-      <label for="druif">Druif</label>
-      <input type="text" id="druif" autocomplete="off">
-
-      <label for="streek">Streek</label>
-      <input type="text" id="streek" autocomplete="off">
-
-      <label>Score</label>
-      <div class="sterren-kiezer" id="sterren-kiezer"></div>
-
-      <label for="notitie">Notitie</label>
-      <textarea id="notitie"></textarea>
+      <label for="wachtwoord">Wachtwoord (minstens 6 tekens)</label>
+      <input type="password" id="wachtwoord" autocomplete="current-password">
 
       <div class="knoppen">
-        <button type="submit" id="knop-bewaren">Bewaren</button>
-        <button type="button" class="knop-licht" id="knop-annuleren">Annuleren</button>
+        <button type="submit" id="knop-inloggen">Inloggen</button>
+        <button type="button" class="knop-licht" id="knop-account">Account maken</button>
       </div>
     </form>
 
-    <div id="zoekbalk">
-      <input type="text" id="zoekvak" placeholder="Zoek op naam" autocomplete="off" aria-label="Zoek op naam">
-      <div class="filter-rij">
-        <div class="filters" id="filters">
-          <button type="button" class="actief" data-kleur="alle">Alle</button>
-          <button type="button" data-kleur="rood">Rood</button>
-          <button type="button" data-kleur="wit">Wit</button>
-          <button type="button" data-kleur="rosé">Rosé</button>
-          <button type="button" data-kleur="mousserend">Mousserend</button>
-        </div>
-        <p id="teller" aria-live="polite"></p>
-      </div>
-    </div>
+    <div id="appdeel" hidden>
+      <button id="knop-toevoegen" disabled>Wijn toevoegen</button>
 
-    <div id="lijst"></div>
-    <p class="leeg-bericht" id="leeg-bericht">Je wijnen worden geladen...</p>
+      <form id="formulier" novalidate>
+        <label for="naam">Naam (verplicht)</label>
+        <input type="text" id="naam" autocomplete="off">
+        <p class="fout" id="fout-naam"></p>
+
+        <label for="jaar">Jaar</label>
+        <input type="number" id="jaar" min="1900" max="2100" inputmode="numeric">
+
+        <label for="kleur">Kleur</label>
+        <select id="kleur">
+          <option value="">Kies een kleur</option>
+          <option value="rood">Rood</option>
+          <option value="wit">Wit</option>
+          <option value="rosé">Rosé</option>
+          <option value="mousserend">Mousserend</option>
+        </select>
+
+        <label for="druif">Druif</label>
+        <input type="text" id="druif" autocomplete="off">
+
+        <label for="streek">Streek</label>
+        <input type="text" id="streek" autocomplete="off">
+
+        <label>Score</label>
+        <div class="sterren-kiezer" id="sterren-kiezer"></div>
+
+        <label for="notitie">Notitie</label>
+        <textarea id="notitie"></textarea>
+
+        <div class="knoppen">
+          <button type="submit" id="knop-bewaren">Bewaren</button>
+          <button type="button" class="knop-licht" id="knop-annuleren">Annuleren</button>
+        </div>
+      </form>
+
+      <div id="zoekbalk">
+        <input type="text" id="zoekvak" placeholder="Zoek op naam" autocomplete="off" aria-label="Zoek op naam">
+        <div class="filter-rij">
+          <div class="filters" id="filters">
+            <button type="button" class="actief" data-kleur="alle">Alle</button>
+            <button type="button" data-kleur="rood">Rood</button>
+            <button type="button" data-kleur="wit">Wit</button>
+            <button type="button" data-kleur="rosé">Rosé</button>
+            <button type="button" data-kleur="mousserend">Mousserend</button>
+          </div>
+          <p id="teller" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div id="lijst"></div>
+      <p class="leeg-bericht" id="leeg-bericht">Je wijnen worden geladen...</p>
+    </div>
   </main>
 
   <!-- De Supabase-bibliotheek -->
@@ -467,8 +556,16 @@
     const filters = document.getElementById("filters");
     const teller = document.getElementById("teller");
     const melding = document.getElementById("melding");
+    const inlogscherm = document.getElementById("inlogscherm");
+    const knopInloggen = document.getElementById("knop-inloggen");
+    const knopAccount = document.getElementById("knop-account");
+    const appdeel = document.getElementById("appdeel");
+    const accountbalk = document.getElementById("accountbalk");
+    const gebruikerEmail = document.getElementById("gebruiker-email");
+    const knopUitloggen = document.getElementById("knop-uitloggen");
 
     let db = null;             // de verbinding met Supabase
+    let gebruikerId;           // wie is ingelogd (null = niemand)
     let wijnen = [];
     let geladen = false;       // zijn de wijnen al opgehaald?
     let bezig = false;         // wordt er op dit moment bewaard of verwijderd?
@@ -490,22 +587,147 @@
     // Knoppen even uitschakelen terwijl er iets naar de databank gaat
     function zetBezig(waarde) {
       bezig = waarde;
-      knopToevoegen.disabled = waarde;
+      knopToevoegen.disabled = waarde || !geladen;
       knopBewaren.disabled = waarde;
       knopAnnuleren.disabled = waarde;
+      knopUitloggen.disabled = waarde;
     }
 
-    // Wijnen uit de databank halen
-    async function laden() {
+    // Verbinding maken en opvolgen wie er ingelogd is
+    function start() {
       try {
         db = window.supabase.createClient(SUPABASE_URL, SUPABASE_SLEUTEL);
+        db.auth.onAuthStateChange(function (gebeurtenis, sessie) {
+          // Even wachten: zo kan Supabase eerst zijn eigen werk afmaken
+          setTimeout(function () { verwerkSessie(sessie); }, 0);
+        });
+      } catch (fout) {
+        console.error(fout);
+        toonMelding("De app kon niet starten. Controleer je internetverbinding en herlaad de pagina.");
+      }
+    }
 
+    // Het juiste scherm tonen
+    function verwerkSessie(sessie) {
+      const nieuweId = sessie ? sessie.user.id : null;
+      if (nieuweId === gebruikerId) return;
+      gebruikerId = nieuweId;
+
+      // Alles van de vorige gebruiker wissen
+      wijnen = [];
+      geladen = false;
+      lijst.innerHTML = "";
+      teller.textContent = "";
+      leegBericht.textContent = "Je wijnen worden geladen...";
+      leegBericht.style.display = "block";
+      zoekvak.value = "";
+      zoekTekst = "";
+      kiesKleur("alle");
+      sluitFormulier();
+      zetBezig(false);
+      verbergMelding();
+      inlogscherm.reset();
+
+      inlogscherm.hidden = sessie !== null;
+      appdeel.hidden = sessie === null;
+      accountbalk.hidden = sessie === null;
+      gebruikerEmail.textContent = sessie ? sessie.user.email : "";
+
+      if (sessie) laden(nieuweId);
+    }
+
+    // Een foutcode van Supabase omzetten naar gewoon Nederlands
+    function inlogFout(fout) {
+      if (fout.name === "AuthRetryableFetchError") {
+        return "Geen verbinding. Controleer je internet en probeer opnieuw.";
+      }
+      switch (fout.code) {
+        case "invalid_credentials":
+          return "Verkeerd e-mailadres of wachtwoord.";
+        case "user_already_exists":
+          return "Er bestaat al een account met dit e-mailadres. Klik op Inloggen.";
+        case "weak_password":
+          return "Dit wachtwoord is te zwak. Kies een langer of moeilijker wachtwoord.";
+        case "email_address_invalid":
+        case "validation_failed":
+          return "Dit e-mailadres is niet geldig.";
+        case "email_not_confirmed":
+          return "Dit e-mailadres is nog niet bevestigd.";
+        case "signup_disabled":
+          return "Een account maken is op dit moment niet mogelijk.";
+        case "over_request_rate_limit":
+        case "over_email_send_rate_limit":
+          return "Te veel pogingen. Wacht even en probeer opnieuw.";
+        default:
+          return "Er ging iets mis. Probeer het opnieuw.";
+      }
+    }
+
+    // Inloggen of een account maken
+    async function aanmelden(nieuwAccount) {
+      if (!db || knopInloggen.disabled) return;
+
+      const email = document.getElementById("email").value.trim();
+      const wachtwoord = document.getElementById("wachtwoord").value;
+
+      verbergMelding();
+      if (email === "" || wachtwoord === "") {
+        toonMelding("Vul je e-mailadres en wachtwoord in.");
+        return;
+      }
+      if (nieuwAccount && wachtwoord.length < 6) {
+        toonMelding("Kies een wachtwoord van minstens 6 tekens.");
+        return;
+      }
+
+      knopInloggen.disabled = true;
+      knopAccount.disabled = true;
+      try {
+        const gegevens = { email: email, password: wachtwoord };
+        const { data, error } = nieuwAccount
+          ? await db.auth.signUp(gegevens)
+          : await db.auth.signInWithPassword(gegevens);
+
+        if (error) {
+          toonMelding(inlogFout(error));
+        } else if (!data.session) {
+          toonMelding("Je account is nog niet actief. Controleer in Supabase of de bevestigingsmail uitstaat.");
+        }
+      } catch (fout) {
+        console.error(fout);
+        toonMelding("Er ging iets mis. Controleer je internetverbinding en probeer opnieuw.");
+      } finally {
+        knopInloggen.disabled = false;
+        knopAccount.disabled = false;
+      }
+    }
+
+    inlogscherm.addEventListener("submit", function (gebeurtenis) {
+      gebeurtenis.preventDefault();
+      aanmelden(false);
+    });
+
+    knopAccount.addEventListener("click", function () {
+      aanmelden(true);
+    });
+
+    knopUitloggen.addEventListener("click", async function () {
+      verbergMelding();
+      const { error } = await db.auth.signOut({ scope: "local" });
+      if (error) toonMelding("Uitloggen is niet gelukt. Probeer opnieuw.");
+    });
+
+    // Wijnen uit de databank halen
+    async function laden(voorWie) {
+      try {
         const { data, error } = await db
           .from(TABEL)
           .select("*")
           .order("aangemaakt_op", { ascending: true })
           .order("id", { ascending: true });
 
+        // Intussen uitgelogd of van gebruiker gewisseld? Dan niets doen.
+        if (voorWie !== gebruikerId) return;
         if (error) throw error;
 
         wijnen = data;
@@ -674,10 +896,12 @@
       if (bezig) return;
       if (!confirm("Ben je zeker dat je deze wijn wilt verwijderen?")) return;
 
+      const voorWie = gebruikerId;
       verbergMelding();
       zetBezig(true);
       try {
         const { error } = await db.from(TABEL).delete().eq("id", id);
+        if (voorWie !== gebruikerId) return;
         if (error) throw error;
 
         wijnen = wijnen.filter(function (w) { return w.id !== id; });
@@ -728,6 +952,7 @@
       };
 
       const id = bewerkId;
+      const voorWie = gebruikerId;
       verbergMelding();
       zetBezig(true);
       try {
@@ -737,6 +962,7 @@
           : db.from(TABEL).insert(velden);
 
         const { data, error } = await opdracht.select().single();
+        if (voorWie !== gebruikerId) return;
         if (error) throw error;
 
         if (id !== null) {
@@ -763,18 +989,22 @@
     });
 
     // Filteren op kleur
+    function kiesKleur(kleur) {
+      gekozenKleur = kleur;
+      filters.querySelectorAll("button").forEach(function (b) {
+        b.classList.toggle("actief", b.getAttribute("data-kleur") === kleur);
+      });
+    }
+
     filters.addEventListener("click", function (gebeurtenis) {
       const knop = gebeurtenis.target.closest("button[data-kleur]");
       if (!knop) return;
-      gekozenKleur = knop.getAttribute("data-kleur");
-      filters.querySelectorAll("button").forEach(function (b) {
-        b.classList.toggle("actief", b === knop);
-      });
+      kiesKleur(knop.getAttribute("data-kleur"));
       toonLijst();
     });
 
     tekenSterrenKiezer();
-    laden();
+    start();
   </script>
 
 </body>
