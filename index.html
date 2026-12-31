@@ -71,6 +71,11 @@
       transform: scale(0.98);
     }
 
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
     button.knop-licht {
       background-color: transparent;
       color: #722F37;
@@ -79,6 +84,20 @@
 
     button.knop-licht:hover {
       background-color: #f0e8e0;
+    }
+
+    /* Foutmelding */
+    #melding {
+      display: none;
+      width: 100%;
+      max-width: 600px;
+      margin: 0 0 16px 0;
+      padding: 14px 16px;
+      background-color: #fbe9ec;
+      color: #b00020;
+      border: 2px solid #b00020;
+      border-radius: 10px;
+      text-align: left;
     }
 
     /* Formulier */
@@ -371,7 +390,9 @@
   </header>
 
   <main>
-    <button id="knop-toevoegen">Wijn toevoegen</button>
+    <p id="melding" role="alert"></p>
+
+    <button id="knop-toevoegen" disabled>Wijn toevoegen</button>
 
     <form id="formulier" novalidate>
       <label for="naam">Naam (verplicht)</label>
@@ -423,11 +444,16 @@
     </div>
 
     <div id="lijst"></div>
-    <p class="leeg-bericht" id="leeg-bericht">Je hebt nog geen wijnen. Voeg je eerste wijn toe!</p>
+    <p class="leeg-bericht" id="leeg-bericht">Je wijnen worden geladen...</p>
   </main>
 
+  <!-- De Supabase-bibliotheek -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
-    const SLEUTEL = "mijnWijnkelder.wijnen";
+    const SUPABASE_URL = "https://esjwtpaiffbosqigdfus.supabase.co";
+    const SUPABASE_SLEUTEL = "sb_publishable_rfRJMe5F3oEtqwlNSKcdLw_N44wRMZO";
+    const TABEL = "wijnen";
 
     const knopToevoegen = document.getElementById("knop-toevoegen");
     const formulier = document.getElementById("formulier");
@@ -440,33 +466,56 @@
     const zoekvak = document.getElementById("zoekvak");
     const filters = document.getElementById("filters");
     const teller = document.getElementById("teller");
+    const melding = document.getElementById("melding");
 
-    let wijnen = laden();
+    let db = null;             // de verbinding met Supabase
+    let wijnen = [];
+    let geladen = false;       // zijn de wijnen al opgehaald?
+    let bezig = false;         // wordt er op dit moment bewaard of verwijderd?
     let gekozenScore = 0;
     let bewerkId = null;       // id van de wijn die je aan het wijzigen bent (of null)
     let gekozenKleur = "alle"; // het gekozen kleurfilter
     let zoekTekst = "";        // wat er in het zoekvak staat
 
-    // Wijnen uit de browser halen
-    function laden() {
-      try {
-        const tekst = localStorage.getItem(SLEUTEL);
-        if (!tekst) return [];
-        const data = JSON.parse(tekst);
-        return Array.isArray(data) ? data : [];
-      } catch (fout) {
-        return [];
-      }
+    function toonMelding(tekst) {
+      melding.textContent = tekst;
+      melding.style.display = "block";
+      melding.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    // Wijnen in de browser bewaren
-    function bewaren() {
+    function verbergMelding() {
+      melding.style.display = "none";
+    }
+
+    // Knoppen even uitschakelen terwijl er iets naar de databank gaat
+    function zetBezig(waarde) {
+      bezig = waarde;
+      knopToevoegen.disabled = waarde;
+      knopBewaren.disabled = waarde;
+      knopAnnuleren.disabled = waarde;
+    }
+
+    // Wijnen uit de databank halen
+    async function laden() {
       try {
-        localStorage.setItem(SLEUTEL, JSON.stringify(wijnen));
-        return true;
+        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_SLEUTEL);
+
+        const { data, error } = await db
+          .from(TABEL)
+          .select("*")
+          .order("aangemaakt_op", { ascending: true })
+          .order("id", { ascending: true });
+
+        if (error) throw error;
+
+        wijnen = data;
+        geladen = true;
+        knopToevoegen.disabled = false;
+        toonLijst();
       } catch (fout) {
-        alert("Bewaren is niet gelukt. Staat je browser op privé surfen, of is de opslag vol?");
-        return false;
+        console.error(fout);
+        leegBericht.style.display = "none";
+        toonMelding("Je wijnen laden is niet gelukt. Controleer je internetverbinding en herlaad de pagina.");
       }
     }
 
@@ -516,6 +565,9 @@
 
     // Alle kaartjes tonen die passen bij de zoekopdracht en het kleurfilter, de nieuwste bovenaan
     function toonLijst() {
+      // Zolang de wijnen niet geladen zijn, valt er niets te tonen
+      if (!geladen) return;
+
       lijst.innerHTML = "";
 
       const nieuwsteEerst = wijnen.slice().reverse();
@@ -597,6 +649,7 @@
 
     // Het formulier openen met de gegevens van een bestaande wijn
     function startWijzigen(id) {
+      if (bezig) return;
       const wijn = wijnen.find(function (w) { return w.id === id; });
       if (!wijn) return;
 
@@ -617,20 +670,27 @@
     }
 
     // Een wijn verwijderen, maar eerst vragen
-    function verwijderWijn(id) {
+    async function verwijderWijn(id) {
+      if (bezig) return;
       if (!confirm("Ben je zeker dat je deze wijn wilt verwijderen?")) return;
 
-      const oudeLijst = wijnen;
-      wijnen = wijnen.filter(function (w) { return w.id !== id; });
-      if (!bewaren()) {
-        wijnen = oudeLijst;
-        return;
-      }
+      verbergMelding();
+      zetBezig(true);
+      try {
+        const { error } = await db.from(TABEL).delete().eq("id", id);
+        if (error) throw error;
 
-      if (bewerkId === id) {
-        sluitFormulier();
+        wijnen = wijnen.filter(function (w) { return w.id !== id; });
+        if (bewerkId === id) {
+          sluitFormulier();
+        }
+        toonLijst();
+      } catch (fout) {
+        console.error(fout);
+        toonMelding("Verwijderen is niet gelukt. Controleer je internetverbinding en probeer opnieuw.");
+      } finally {
+        zetBezig(false);
       }
-      toonLijst();
     }
 
     knopToevoegen.addEventListener("click", function () {
@@ -643,8 +703,9 @@
 
     knopAnnuleren.addEventListener("click", sluitFormulier);
 
-    formulier.addEventListener("submit", function (gebeurtenis) {
+    formulier.addEventListener("submit", async function (gebeurtenis) {
       gebeurtenis.preventDefault();
+      if (bezig) return;
 
       const naam = document.getElementById("naam").value.trim();
       if (naam === "") {
@@ -654,9 +715,11 @@
       }
       foutNaam.textContent = "";
 
+      const jaar = document.getElementById("jaar").value.trim();
+
       const velden = {
         naam: naam,
-        jaar: document.getElementById("jaar").value.trim(),
+        jaar: jaar === "" ? null : Number(jaar),
         kleur: document.getElementById("kleur").value,
         druif: document.getElementById("druif").value.trim(),
         streek: document.getElementById("streek").value.trim(),
@@ -664,29 +727,33 @@
         notitie: document.getElementById("notitie").value.trim()
       };
 
-      if (bewerkId !== null) {
-        // Een bestaande wijn aanpassen
-        const plek = wijnen.findIndex(function (w) { return w.id === bewerkId; });
-        if (plek !== -1) {
-          const oud = wijnen[plek];
-          wijnen[plek] = Object.assign({}, oud, velden);
-          if (!bewaren()) {
-            wijnen[plek] = oud;
-            return;
-          }
-        }
-      } else {
-        // Een nieuwe wijn toevoegen
-        const wijn = Object.assign({ id: Date.now() }, velden);
-        wijnen.push(wijn);
-        if (!bewaren()) {
-          wijnen.pop();
-          return;
-        }
-      }
+      const id = bewerkId;
+      verbergMelding();
+      zetBezig(true);
+      try {
+        // Bestaande wijn aanpassen, of een nieuwe toevoegen
+        const opdracht = id !== null
+          ? db.from(TABEL).update(velden).eq("id", id)
+          : db.from(TABEL).insert(velden);
 
-      toonLijst();
-      sluitFormulier();
+        const { data, error } = await opdracht.select().single();
+        if (error) throw error;
+
+        if (id !== null) {
+          const plek = wijnen.findIndex(function (w) { return w.id === id; });
+          if (plek !== -1) wijnen[plek] = data;
+        } else {
+          wijnen.push(data);
+        }
+
+        toonLijst();
+        sluitFormulier();
+      } catch (fout) {
+        console.error(fout);
+        toonMelding("Bewaren is niet gelukt. Controleer je internetverbinding en wat je invulde, en probeer opnieuw.");
+      } finally {
+        zetBezig(false);
+      }
     });
 
     // Zoeken op naam
@@ -707,7 +774,7 @@
     });
 
     tekenSterrenKiezer();
-    toonLijst();
+    laden();
   </script>
 
 </body>
